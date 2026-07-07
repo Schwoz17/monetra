@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monetra - Interactive Prototype</title>
+    <!-- Tailwind CSS 3.4 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons for crisp UI elements -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-gray-900 text-gray-100 font-sans h-screen flex flex-col overflow-hidden">
+
+    <!-- Top Navigation Header -->
+    <header class="bg-gray-900 border-b border-gray-800 px-6 py-4 flex justify-between items-center shrink-0">
+        <div class="flex items-center space-x-3">
+            <div class="bg-emerald-600 p-2 rounded-lg text-white">
+                <i data-lucide="wallet" class="w-6 h-6"></i>
+            </div>
+            <div>
+                <h1 class="text-xl font-bold tracking-tight flex items-center gap-2">
+                    Monetra <span class="text-xs bg-emerald-500/20 text-emerald-400 font-medium px-2 py-0.5 rounded-full border border-emerald-500/30">v1.0 Prototype</span>
+                </h1>
+                <p class="text-xs text-gray-400">The fOrage Hackathon</p>
+            </div>
+        </div>
+        
+        <!-- Interactive Persona Controller -->
+        <div class="flex items-center space-x-2 bg-gray-800 p-1.5 rounded-xl border border-gray-700">
+            <span class="text-xs font-semibold px-2 text-gray-400">Select Demo Persona:</span>
+            <button onclick="loadPersona('musa')" id="btn-musa" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-emerald-600 text-white transition-all">
+                Alhaji Musa (Kano)
+            </button>
+            <button onclick="loadPersona('chidi')" id="btn-chidi" class="text-xs font-medium px-3 py-1.5 rounded-lg text-gray-400 hover:text-white transition-all">
+                Mama Chidi (Onitsha)
+            </button>
+            <button onclick="loadPersona('tunde')" id="btn-tunde" class="text-xs font-medium px-3 py-1.5 rounded-lg text-gray-400 hover:text-white transition-all">
+                Tunde (Lagos)
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Workspace Split-Screen -->
+    <main class="flex-1 flex overflow-hidden bg-gray-950">
+        
+        <!-- LEFT PANEL: <ChatWindow /> (WhatsApp-style Chat Interface) -->
+        <section class="w-1/2 flex flex-col border-r border-gray-800 bg-[#0b141a]">
+            <!-- Chat Window Header -->
+            <div class="bg-gray-800/60 border-b border-gray-800/80 px-4 py-3 flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-full bg-emerald-700 flex items-center justify-center text-white font-bold" id="chat-avatar">
+                        AM
+                    </div>
+                    <div>
+                        <div class="font-semibold text-sm" id="chat-name">Alhaji Musa</div>
+                        <div class="text-xs text-emerald-400 flex items-center gap-1">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block animate-pulse"></span>
+                            Monetra Profiler Active
+                        </div>
+                    </div>
+                </div>
+                <div class="flex space-x-3 text-gray-400">
+                    <i data-lucide="phone" class="w-5 h-5 cursor-pointer hover:text-white"></i>
+                    <i data-lucide="video" class="w-5 h-5 cursor-pointer hover:text-white"></i>
+                    <i data-lucide="more-vertical" class="w-5 h-5 cursor-pointer hover:text-white"></i>
+                </div>
+            </div>
+
+            <!-- Chat Space Background Container -->
+            <div class="flex-1 p-4 overflow-y-auto space-y-4" id="chat-messages" style="background-image: radial-gradient(rgba(16, 185, 129, 0.03) 1px, transparent 0); background-size: 24px 24px;">
+                <!-- Dynamically populated by JS -->
+            </div>
+
+            <!-- Guided Prompt Assistant Helper Box -->
+            <div class="p-3 bg-gray-900/60 border-t border-gray-800/60">
+                <p class="text-xs text-gray-400 mb-2 font-medium flex items-center gap-1">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5 text-emerald-400"></i> Click to advance script conversation turn:
+                </p>
+                <div class="flex flex-wrap gap-2" id="suggested-replies">
+                    <!-- Dynamic Suggestion Chips -->
+                </div>
+            </div>
+
+            <!-- Dynamic Input Box Area -->
+            <div class="p-4 bg-gray-900 border-t border-gray-800 flex items-center space-x-3">
+                <button class="text-gray-400 hover:text-white"><i data-lucide="plus" class="w-6 h-6"></i></button>
+                <div class="flex-1 relative">
+                    <input type="text" id="user-input-field" placeholder="Type a message or use helper chips above..." class="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 placeholder-gray-500 text-gray-200">
+                </div>
+                <button onclick="handleManualSend()" class="bg-emerald-600 hover:bg-emerald-500 text-white p-2.5 rounded-xl transition-colors">
+                    <i data-lucide="send" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- RIGHT PANEL: Live Monitor (Profile Card, Score, Recommendations) -->
+        <section class="w-1/2 flex flex-col overflow-y-auto p-6 space-y-6 bg-gray-950">
+            
+            <div class="flex items-center justify-between border-b border-gray-800 pb-3">
+                <h2 class="text-lg font-bold text-gray-200 flex items-center gap-2">
+                    <i data-lucide="activity" class="text-emerald-500 w-5 h-5"></i> Live Execution Monitor
+                </h2>
+                <span class="text-xs font-mono text-gray-500" id="pipeline-status">State: Profiler Node</span>
+            </div>
+
+            <!-- ROW 1: <ProfileCard /> Live Hydration Matrix -->
+            <div class="bg-gray-900 border border-gray-800 rounded-xl p-5 shadow-xl">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-sm font-semibold text-gray-400 uppercase tracking-wider flex items-center gap-2">
+                        <i data-lucide="user-check" class="w-4 h-4 text-blue-400"></i> Agent 1: Live Trader Profile Card
+                    </h3>
+                    <span class="text-xs bg-blue-500/10 text-blue-400 px-2 py-0.5 rounded-md font-mono border border-blue-500/20">JSON State Layer</span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3 text-sm">
+                    <div class="bg-gray-950/60 p-3 rounded-lg border border-gray-800">
+                        <span class="text-xs text-gray-500 block">Business Cluster</span>
+                        <span class="font-medium text-gray-200" id="prof-biz">-</span>
+                    </div>
+                    <div class="bg-gray-950/60 p-3 rounded-lg border border-gray-800">
+                        <span class="text-xs text-gray-500 block">Monthly Revenue Baseline</span>
+                        <span class="font-medium text-gray-200" id="prof-rev">-</span>
+                    </div>
+                    <div class="bg-gray-950/60 p-3 rounded-lg border border-gray-800">
+                        <span class="text-xs text-gray-500 block">Restock Dynamic</span>
+                        <span class="font-medium text-gray-200" id="prof-restock">-</span>
+                    </div>
+                    <div class="bg-gray-950/60 p-3 rounded-lg border border-gray-800">
+                        <span class="text-xs text-gray-500 block">Supplier Audit Trail</span>
+                        <span class="font-medium text-gray-200" id="prof-supplier">-</span>
+                    </div>
+                    <div class="bg-gray-950/60 p-3 rounded-lg border border-gray-800">
+                        <span class="text-xs text-gray-500 block">Customer Interface</span>
+                        <span class="font-medium text-gray-200" id="prof-customer">-</span>
+                    </div>
+                    <div class="bg-gray-950/60 p-3 rounded-lg border border-gray-800">
+                        <span class="text-xs text-gray-500 block">Historical Vector</span>
+                        <span class="font-medium text-gray-200" id="prof-history">-</span>
+                    </div>
+                </div>
+
+                <!-- Structural Trace Toggle Expandable -->
+                <div class="mt-3 pt-3 border-t border-gray-800/60 flex items-center justify-between text-xs text-gray-500">
+                    <span>Signal confidence metric baseline:</span>
+                    <span id="prof-confidence" class="font-mono text-gray-400">0.00</span>
+                </div>
+            </div>
+
+            <!-- ROW 2: <ScoreBadge /> Agent 2 Deterministic Pipeline -->
+            <div id="score-section" class="bg-gray-900 border border-gray-800 rounded-xl p-5 shadow-xl opacity-40 transition-all duration-500">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-sm font-semibold text-gray-400 uppercase tracking-wider flex items-center gap-2">
+                        <i data-lucide="gauge" class="w-4 h-4 text-amber-400"></i> Agent 2: Credit Risk Scorer (Alternative Rubric)
+                    </h3>
+                    <span class="text-xs bg-amber-500/10 text-amber-400 px-2 py-0.5 rounded-md font-mono border border-amber-500/20">Deterministic Core</span>
+                </div>
+
+                <div class="flex items-center space-x-6">
+                    <!-- Circular Score Gauge Element -->
+                    <div class="relative w-24 h-24 flex items-center justify-center rounded-full bg-gray-950 border-4 border-gray-800" id="score-ring">
+                        <div class="text-center">
+                            <span class="text-3xl font-extrabold text-gray-400" id="score-num">--</span>
+                            <span class="text-[10px] text-gray-500 block uppercase font-bold tracking-tight">Score</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Scoring Variables Explainer -->
+                    <div class="flex-1 space-y-2">
+                        <span class="text-xs text-gray-400 block font-semibold">Active Behavioral Driver Inferences:</span>
+                        <div class="flex flex-wrap gap-1.5" id="score-drivers">
+                            <span class="text-xs text-gray-600 bg-gray-950 px-2 py-1 rounded border border-gray-800/80">Awaiting runtime...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ROW 3: <ProductList /> Agent 3 Optimization Vector Cross Match -->
+            <div id="products-section" class="bg-gray-900 border border-gray-800 rounded-xl p-5 shadow-xl opacity-40 transition-all duration-500 flex-1 flex flex-col">
+                <div class="flex justify-between items-center mb-4 shrink-0">
+                    <h3 class="text-sm font-semibold text-gray-400 uppercase tracking-wider flex items-center gap-2">
+                        <i data-lucide="layers" class="w-4 h-4 text-purple-400"></i> Agent 3: Financial Product Match Advisor
+                    </h3>
+                    <span class="text-xs bg-purple-500/10 text-purple-400 px-2 py-0.5 rounded-md font-mono border border-purple-500/20">Semantic Match</span>
+                </div>
+
+                <div class="space-y-3 flex-1 overflow-y-auto" id="product-cards-container">
+                    <div class="text-sm text-gray-500 text-center py-8">
+                        Complete interaction sequencing to trigger product recommendation vectoring.
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Interactive Simulator Data Matrix Structure Execution Core -->
+    <script>
+        const dataset = {
+            musa: {
+                name: "Alhaji Musa",
+                avatar: "AM",
+                turns: [
+                    {
+                        agent: "Hello! Welcome to Monetra. I help informal businesses build a verified digital layout of their strength to open doors with financial providers. Let's talk about your store. What do you sell and where is your primary market stall based?",
+                        replyChip: "I sell electrical cables at Sabon Gari Market in Kano.",
+                        extracted: { business_type: "Electrical Cables (Kano)", cash_flow_pattern: "stable", restock_frequency: "weekly" }
+                    },
+                    {
+                        agent: "Sabon Gari is a busy market hub! Electrical gear moves fast. How regular do you restock your inventory, and how do you pay your main wholesale supplier for these shipments?",
+                        replyChip: "Every week, and I do bank transfer to the supplier company account directly.",
+                        extracted: { restock_frequency: "weekly", supplier_payment: "bank_transfer" }
+                    },
+                    {
+                        agent: "Verifiable supplier bank transfer trails are highly valuable assets. On an average month, what is your overall revenue estimate from the shop sales? Vague estimates or ranges are completely fine.",
+                        replyChip: "Usually around ₦700,000 in a normal month.",
+                        extracted: { monthly_revenue: { estimate: 700000, confidence: "high" } }
+                    },
+                    {
+                        agent: "Got it, ₦700k estimate. And how do your end customers buy from you? Do they give you cash, pay with transfers, or take items on credit terms?",
+                        replyChip: "Most retail clients bring cash, but bigger orders use transfer.",
+                        extracted: { customer_payment: "mixed", loan_history: { ever_borrowed: false, reason: "rejected_by_bank" } }
+                    }
+                ],
+                score: 82,
+                drivers: ["stable_cash_flow", "traceable_supplier_payments", "consistent_weekly_restock"],
+                recommendations: [
+                    { provider: "Moniepoint", name: "Working Capital Credit", range: "₦200k – ₦10M", rate: "3% / mo", fit: "98%", link: "#" },
+                    { provider: "FairMoney", name: "SME Working Capital", range: "₦50k – ₦5M", rate: "4% / mo", fit: "88%", link: "#" }
+                ]
+            },
+            chidi: {
+                name: "Mama Chidi",
+                avatar: "MC",
+                turns: [
+                    {
+                        agent: "Hello! Welcome to Monetra. Let's talk about your trade. What kind of goods do you sell and where is your primary shop?",
+                        replyChip: "I trade textiles at Main Market in Onitsha.",
+                        extracted: { business_type: "Textiles (Onitsha)", cash_flow_pattern: "seasonal", restock_frequency: "bi-weekly" }
+                    },
+                    {
+                        agent: "Onitsha Main Market textile trade is highly dynamic. How often do you clear out inventory and restock, and how do you fulfill payments to the textile suppliers?",
+                        replyChip: "I buy new fabrics twice a month. Sometimes cash, sometimes transfer.",
+                        extracted: { restock_frequency: "bi-weekly", supplier_payment: "mixed" }
+                    },
+                    {
+                        agent: "Excellent. What is your average monthly revenue range, taking into account peak festive sales periods?",
+                        replyChip: "It shifts, but averages roughly ₦450,000 per month.",
+                        extracted: { monthly_revenue: { estimate: 450000, confidence: "medium" } }
+                    },
+                    {
+                        agent: "Have you ever taken an informal or formal loan in the past to run your textile stock transactions?",
+                        replyChip: "I took an informal market association loan 2 years ago, all paid back completely.",
+                        extracted: { customer_payment: "cash", loan_history: { ever_borrowed: true, defaulted: false } }
+                    }
+                ],
+                score: 61,
+                drivers: ["clean_repayment_record", "seasonal_with_peaks", "mixed_supplier_trail"],
+                recommendations: [
+                    { provider: "Carbon", name: "Business Loan", range: "₦100k – ₦3M", rate: "3.5% / mo", fit: "92%", link: "#" },
+                    { provider: "VFD MFB", name: "Trade Finance", range: "₦200k – ₦8M", rate: "3.2% / mo", fit: "84%", link: "#" }
+                ]
+            },
+            tunde: {
+                name: "Tunde",
+                avatar: "T",
+                turns: [
+                    {
+                        agent: "Hello! Welcome to Monetra. Let's get down to understanding your business footprint. What trade line are you in and where do you operate?",
+                        replyChip: "I run a street food stall in Ikeja, Lagos.",
+                        extracted: { business_type: "Street Food (Lagos)", cash_flow_pattern: "irregular", restock_frequency: "irregular" }
+                    },
+                    {
+                        agent: "Food services move very rapidly every day. How do you purchase your basic cooking stock ingredients, and what forms of payment do you settle with vendors?",
+                        replyChip: "I buy materials cash-only daily from local markets when customers buy.",
+                        extracted: { restock_frequency: "irregular", supplier_payment: "cash" }
+                    },
+                    {
+                        agent: "Understood. Cash-driven loops dominate fast food. What is the approximate revenue you bring in on an average month?",
+                        replyChip: "It is hard to say exactly, maybe ₦180,000 roughly.",
+                        extracted: { restock_frequency: "irregular", supplier_payment: "cash" }
+                    },
+                    {
+                        agent: "No worries, ranges work fine. Any previous experience dealing with microfinance loans or bank facilities?",
+                        replyChip: "No, never borrowed anything before.",
+                        extracted: { customer_payment: "cash", loan_history: { ever_borrowed: false } }
+                    }
+                ],
+                score: 38,
+                drivers: ["low_data_confidence", "cash_only_transactions", "irregular_restock"],
+                recommendations: [
+                    { provider: "LAPO MFB", name: "Market Women/Men Loan", range: "₦30k – ₦500k", rate: "5% / mo", fit: "90%", link: "#" },
+                    { provider: "PalmPay", name: "Merchant Overdraft", range: "Up to 2× daily rev", rate: "2% / mo", fit: "78%", link: "#" }
+                ]
+            }
+        };
+
+        let activePersona = 'musa';
+        let currentTurn = 0;
+        let profileState = {};
+
+        function loadPersona(key) {
+            activePersona = key;
+            currentTurn = 0;
+            profileState = {
+                business_type: "-",
+                monthly_revenue: "-",
+                restock_frequency: "-",
+                supplier_payment: "-",
+                customer_payment: "-",
+                loan_history: "-"
+            };
+            
+            // Reset active tabs highlight
+            ['musa', 'chidi', 'tunde'].forEach(k => {
+                const btn = document.getElementById(`btn-${k}`);
+                if(k === key) {
+                    btn.className = "text-xs font-medium px-3 py-1.5 rounded-lg bg-emerald-600 text-white transition-all";
+                } else {
+                    btn.className = "text-xs font-medium px-3 py-1.5 rounded-lg text-gray-400 hover:text-white transition-all";
+                }
+            });
+
+            document.getElementById('chat-name').innerText = dataset[key].name;
+            document.getElementById('chat-avatar').innerText = dataset[key].avatar;
+            document.getElementById('chat-messages').innerHTML = '';
+            
+            // Re-render UI segments back to starting state
+            document.getElementById('score-section').className = "bg-gray-900 border border-gray-800 rounded-xl p-5 shadow-xl opacity-40 transition-all duration-500";
+            document.getElementById('products-section').className = "bg-gray-900 border border-gray-800 rounded-xl p-5 shadow-xl opacity-40 transition-all duration-500 flex-1 flex flex-col";
+            document.getElementById('score-num').innerText = "--";
+            document.getElementById('score-ring').style.borderColor = "#1f2937";
+            document.getElementById('score-drivers').innerHTML = '<span class="text-xs text-gray-600 bg-gray-950 px-2 py-1 rounded border border-gray-800/80">Awaiting runtime...</span>';
+            document.getElementById('product-cards-container').innerHTML = '<div class="text-sm text-gray-500 text-center py-8">Complete interaction sequencing to trigger product recommendation vectoring.</div>';
+            document.getElementById('pipeline-status').innerText = "State: Profiler Node";
+            
+            updateProfileUI();
+            sendAgentMessage(dataset[key].turns[0].agent);
+            renderSuggestionChips();
+        }
+
+        function sendAgentMessage(text) {
+            const container = document.getElementById('chat-messages');
+            const msgHtml = `
+                <div class="flex space-x-3 max-w-[85%] animate-fade-in">
+                    <div class="bg-gray-800 border border-gray-700/60 p-3 rounded-2xl rounded-tl-none text-sm text-gray-200 shadow-md">
+                        <p>${text}</p>
+                        <span class="text-[10px] text-gray-500 block text-right mt-1 font-mono">Profiler Agent</span>
+                    </div>
+                </div>
+            `;
+            container.insertAdjacentHTML('beforeend', msgHtml);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function handleUserReply(text) {
+            const container = document.getElementById('chat-messages');
+            const msgHtml = `
+                <div class="flex space-x-3 max-w-[85%] ml-auto justify-end">
+                    <div class="bg-emerald-600/90 text-white p-3 rounded-2xl rounded-tr-none text-sm shadow-md">
+                        <p>${text}</p>
+                        <span class="text-[10px] text-emerald-200/70 block text-right mt-1 font-mono">Trader</span>
+                    </div>
+                </div>
+            `;
+            container.insertAdjacentHTML('beforeend', msgHtml);
+            container.scrollTop = container.scrollHeight;
+
+            // Update State metrics simulate
+            const turnData = dataset[activePersona].turns[currentTurn];
+            if(turnData.extracted) {
+                if(turnData.extracted.business_type) profileState.business_type = turnData.extracted.business_type;
+                if(turnData.extracted.restock_frequency) profileState.restock_frequency = turnData.extracted.restock_frequency;
+                if(turnData.extracted.supplier_payment) profileState.supplier_payment = turnData.extracted.supplier_payment;
+                if(turnData.extracted.customer_payment) profileState.customer_payment = turnData.extracted.customer_payment;
+                
+                if(turnData.extracted.monthly_revenue) {
+                    profileState.monthly_revenue = `₦${turnData.extracted.monthly_revenue.estimate.toLocaleString()} (${turnData.extracted.monthly_revenue.confidence})`;
+                }
+                if(turnData.extracted.loan_history) {
+                    profileState.loan_history = turnData.extracted.loan_history.ever_borrowed ? "Has repaid loans" : "No formal history";
+                }
+                updateProfileUI();
+            }
+
+            currentTurn++;
+            
+            // Next turn control loop logic
+            if(currentTurn < dataset[activePersona].turns.length) {
+                setTimeout(() => {
+                    sendAgentMessage(dataset[activePersona].turns[currentTurn].agent);
+                    renderSuggestionChips();
+                }, 800);
+            } else {
+                // Sequence completed trigger agent evaluation pipeline
+                setTimeout(() => {
+                    triggerPipelineEvaluation();
+                }, 1000);
+            }
+        }
+
+        function updateProfileUI() {
+            document.getElementById('prof-biz').innerText = profileState.business_type || "-";
+            document.getElementById('prof-rev').innerText = profileState.monthly_revenue || "-";
+            document.getElementById('prof-restock').innerText = profileState.restock_frequency || "-";
+            document.getElementById('prof-supplier').innerText = profileState.supplier_payment || "-";
+            document.getElementById('prof-customer').innerText = profileState.customer_payment || "-";
+            document.getElementById('prof-history').innerText = profileState.loan_history || "-";
+            
+            // Confidence evolution visualization simulation
+            let conf = (currentTurn / 4) * 0.85;
+            if(currentTurn === 4) conf = 0.92;
+            document.getElementById('prof-confidence').innerText = conf.toFixed(2);
+        }
+
+        function renderSuggestionChips() {
+            const container = document.getElementById('suggested-replies');
+            container.innerHTML = '';
+            if(currentTurn < dataset[activePersona].turns.length) {
+                const text = dataset[activePersona].turns[currentTurn].replyChip;
+                const chip = `
+                    <button onclick="handleChipClick('${text.replace(/'/g, "\\'")}')" class="bg-emerald-950/80 hover:bg-emerald-900/90 text-emerald-400 border border-emerald-800 text-xs px-3 py-1.5 rounded-lg transition-colors duration-150">
+                        "${text}"
+                    </button>
+                `;
+                container.innerHTML = chip;
+            } else {
+                container.innerHTML = '<span class="text-xs text-gray-500">Pipeline completed profile routing framework loop.</span>';
+            }
+        }
+
+        function handleChipClick(text) {
+            handleUserReply(text);
+        }
+
+        function handleManualSend() {
+            const field = document.getElementById('user-input-field');
+            if(field.value.trim() !== "") {
+                const val = field.value;
+                field.value = "";
+                handleUserReply(val);
+            }
+        }
+
+        function triggerPipelineEvaluation() {
+            document.getElementById('pipeline-status').innerText = "State: Scorer Node Active";
+            const pData = dataset[activePersona];
+            
+            // Evaluate Scorer visual elements
+            const scoreSec = document.getElementById('score-section');
+            scoreSec.classList.remove('opacity-40');
+            
+            let currentScore = 0;
+            const scoreInterval = setInterval(() => {
+                if(currentScore >= pData.score) {
+                    clearInterval(scoreInterval);
+                    triggerAdvisorPipeline();
+                } else {
+                    currentScore += 2;
+                    document.getElementById('score-num').innerText = currentScore;
+                }
+            }, 20);
+
+            // Set color boundaries dynamically based on rubric scores
+            const ring = document.getElementById('score-ring');
+            if(pData.score >= 70) ring.style.borderColor = "#10b981"; // Emerald
+            else if(pData.score >= 40) ring.style.borderColor = "#f59e0b"; // Amber
+            else ring.style.borderColor = "#ef4444"; // Red
+
+            // Inject strings
+            const driversContainer = document.getElementById('score-drivers');
+            driversContainer.innerHTML = pData.drivers.map(d => `
+                <span class="text-xs font-mono bg-gray-950 text-gray-300 px-2 py-1 rounded border border-gray-800 flex items-center gap-1">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> ${d}
+                </span>
+            `).join('');
+        }
+
+        function triggerAdvisorPipeline() {
+            document.getElementById('pipeline-status').innerText = "State: Advisor Complete (END)";
+            const pData = dataset[activePersona];
+            const prodSec = document.getElementById('products-section');
+            prodSec.classList.remove('opacity-40');
+
+            const container = document.getElementById('product-cards-container');
+            container.innerHTML = pData.recommendations.map(p => `
+                <div class="bg-gray-950 p-4 rounded-lg border border-gray-800 flex items-center justify-between hover:border-purple-500/40 transition-colors">
+                    <div class="space-y-1">
+                        <div class="flex items-center space-x-2">
+                            <span class="text-xs bg-purple-500/10 text-purple-400 font-bold px-2 py-0.5 rounded border border-purple-500/20">${p.provider}</span>
+                            <h4 class="text-sm font-bold text-gray-200">${p.name}</h4>
+                        </div>
+                        <div class="text-xs text-gray-400 flex space-x-4 pt-1">
+                            <span>Limit: <strong class="text-gray-200">${p.range}</strong></span>
+                            <span>Rate: <strong class="text-emerald-400">${p.rate}</strong></span>
+                        </div>
+                    </div>
+                    <div class="text-right flex flex-col items-end space-y-2">
+                        <span class="text-xs font-mono font-bold text-purple-400 bg-purple-950/50 px-2 py-0.5 rounded border border-purple-900/40">Fit: ${p.fit}</span>
+                        <a href="${p.link}" class="bg-gray-800 hover:bg-purple-700 hover:text-white border border-gray-700 text-gray-300 text-xs font-medium px-3 py-1.5 rounded-md transition-colors">Apply</a>
+                    </div>
+                </div>
+            `).join('');
+
+            sendAgentMessage(`💡 **Monetra Profiling Pipeline Executed Successfully.** Based on your alternative data signals, your credit score maps to **${pData.score}**. I have matched and revealed ${pData.recommendations.length} tailored business finance products inside your active dashboard track.`);
+        }
+
+        // Initialize view layers
+        window.onload = () => {
+            lucide.createIcons();
+            loadPersona('musa');
+        };
+
+        // Attach enter listener field input
+        document.getElementById('user-input-field').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                handleManualSend();
+            }
+        });
+    </script>
+</body>
+</html>
